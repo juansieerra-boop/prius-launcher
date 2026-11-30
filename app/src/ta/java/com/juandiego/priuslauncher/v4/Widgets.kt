@@ -161,7 +161,7 @@ class MapCard(
         pill.orientation = LinearLayout.VERTICAL
         pill.background = glassPill(u, 14f)
         pill.setPadding(u.i(12f), u.i(8f), u.i(12f), u.i(8f))
-        pill.addView(pillText)
+        pill.addView(pillText, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         pill.addView(pillDir, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = u.i(1f) })
         val pillLp = lpAt(u, 12f, 12f, -1f, -1f).apply { rightMargin = u.i(12f + 36f + 8f) }
         addView(pill, pillLp)
@@ -326,7 +326,7 @@ class WeatherCard(u: U) : Card(u) {
         val row = LinearLayout(u.ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         row.addView(temp)
         val col = LinearLayout(u.ctx).apply { orientation = LinearLayout.VERTICAL }
-        col.addView(desc)
+        col.addView(desc, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         col.addView(hilo, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = u.i(3f) })
         row.addView(col, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { leftMargin = u.i(18f) })
         addView(row, lpAt(u, 18f, 34f, -1f, -1f))
@@ -393,11 +393,11 @@ class WeatherCard(u: U) : Card(u) {
         val nowHour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
         for (h in n.hours.take(4)) {
             val col = LinearLayout(u.ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL }
-            col.addView(u.text(10f, 500, u.pal.sub, if (h.hour == nowHour) u.ctx.getString(R.string.v4_now) else hourLabel(h.hour)))
+            col.addView(u.text(10f, 500, u.pal.sub, if (h.hour == nowHour) u.ctx.getString(R.string.v4_now) else hourLabel(h.hour)), LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
             val box = FrameLayout(u.ctx)
             box.addView(hourIcon(h.code, h.isDay), FrameLayout.LayoutParams(u.i(15f), u.i(15f), Gravity.CENTER))
             col.addView(box, LinearLayout.LayoutParams(u.i(22f), u.i(22f)))
-            col.addView(u.text(13f, 600, u.pal.tx, Weather.degrees(u.ctx, h.tempC)))
+            col.addView(u.text(13f, 600, u.pal.tx, Weather.degrees(u.ctx, h.tempC)), LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
             hours.addView(col, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         }
 

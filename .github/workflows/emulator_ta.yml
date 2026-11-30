@@ -5,6 +5,9 @@ on:
   push:
     branches: [ta-fusion]
 
+permissions:
+  contents: write
+
 jobs:
   emulator:
     runs-on: ubuntu-latest
@@ -47,3 +50,12 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -skin ${{ matrix.size }}
           script: bash .github/scripts/emu_ta.sh ${{ matrix.size }}
+
+      # Las capturas y el APK probado se guardan en una rama propia (el log de Actions a veces pierde líneas)
+      - name: Guardar APK probado y capturas
+        if: always()
+        run: |
+          mkdir -p out && cp app/build/outputs/apk/prius/release/*.apk out/PriusLauncher.apk && cp shot_*.png out/ 2>/dev/null
+          cd out && sha256sum PriusLauncher.apk > PriusLauncher.apk.sha256 && echo "${{ github.sha }}" > commit.txt
+          git init -q && git checkout -q -b tmp && git add . && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "APK probado ${{ github.sha }} (${{ matrix.size }})"
+          git push -f -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/apk-ta-${{ matrix.size }}

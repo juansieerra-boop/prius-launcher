@@ -36,7 +36,12 @@ class CenterCard(
     private val speedRow = LinearLayout(u.ctx)
     private val speedNum: TextView = u.text(104f, if (u.pal.sport) 500 else 100, if (u.pal.sport) u.pal.accent else u.pal.tx, "0").apply {
         letterSpacing = -3f / 104f
-        if (u.pal.sport) setShadowLayer(u.px(30f), 0f, 0f, alpha(u.pal.accent, 0.35f))
+        if (u.pal.sport) {
+            // brillo verde (como el render); el relleno deja espacio para que el brillo no se corte en un cuadro
+            setShadowLayer(u.px(30f), 0f, 0f, alpha(u.pal.accent, 0.35f))
+            val g = u.i(GLOW)
+            setPadding(g, g, g, g)
+        }
     }
     private val speedUnit: TextView = u.text(18f, 500, u.pal.sub, "mph")
     private val sportChip: TextView = u.text(10f, 700, 0xFF000000.toInt(), "SPORT").apply {
@@ -64,9 +69,10 @@ class CenterCard(
         speedRow.isBaselineAligned = true   // "mph" sobre la misma línea base que el número
         speedRow.addView(speedNum)
         speedRow.addView(speedUnit, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-            leftMargin = u.i(8f)
+            leftMargin = u.i(8f) - (if (u.pal.sport) u.i(GLOW) else 0)
         })
-        addView(speedRow, lpAt(u, 24f, 8f, -1f, -1f))
+        val pad = if (u.pal.sport) GLOW else 0f
+        addView(speedRow, lpAt(u, 24f - pad, 8f - pad, -1f, -1f))
         addView(sportChip, lpAt(u, 28f, 122f, -1f, -1f))
         addView(trip, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.START).apply {
             leftMargin = u.i(28f); bottomMargin = u.i(20f)
@@ -162,6 +168,8 @@ class CenterCard(
         trip.visibility = if (car && u.pal.sport) View.VISIBLE else View.GONE
         // en la tarjeta de la foto o de un widget sí va el fondo de vidrio
         background = if (car) null else u.cardBg(radius)
+        // sin tarjeta no hace falta recortar (y así el brillo del número en Sport no se corta en la orilla)
+        clipToOutline = !car
         showSpeed(lastMps)
         tick()
     }
@@ -217,6 +225,9 @@ class CenterCard(
     }
 
     companion object {
+        /** Espacio para el brillo del número en Sport. */
+        const val GLOW = 34f
+
         /** Carga una foto de la galería respetando la rotación del celular. */
         fun decode(c: Context, uri: Uri, maxWidth: Int): Bitmap? {
             try {

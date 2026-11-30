@@ -49,7 +49,7 @@ class MusicBar(
     private val progress = ProgressBar3(u)
     private val tPos = u.text(10f, 500, u.pal.sub, "")
     private val tLeft = u.text(10f, 500, u.pal.sub, "")
-    private val clock = u.text(18f, 600, u.pal.tx, "").apply { letterSpacing = -0.3f / 18f }
+    private val clock = u.text(18f, 600, u.pal.tx, "")
     private val status = u.text(9.5f, 600, u.pal.sub, "")
     private val gpsDot = View(u.ctx)
     private var playing = false
@@ -116,7 +116,8 @@ class MusicBar(
         // hora y estado
         val st = LinearLayout(u.ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.END }
         clock.gravity = Gravity.END
-        st.addView(clock)
+        // con medidas explícitas: en un LinearLayout vertical el ancho por omisión es MATCH_PARENT y la hora quedaba cortada
+        st.addView(clock, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         val stRow = LinearLayout(u.ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         status.letterSpacing = 0.03f
         stRow.addView(status)
