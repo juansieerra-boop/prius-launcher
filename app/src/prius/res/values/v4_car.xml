@@ -6,4 +6,6 @@
     <string name="v4_default_name" translatable="false">PRIUS</string>
     <string name="v4_palette" translatable="false">gray</string>
     <bool name="v4_has_xmas">false</bool>
+    <!-- Rines que giran (de la v3): centro x,y, radio x,y e inclinación de cada rin, en el dibujo de 909x454 -->
+    <string name="v4_rims" translatable="false">444,364,41,61,6,844,275,24,46,6</string>
 </resources>

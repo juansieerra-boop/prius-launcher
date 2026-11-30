@@ -30,9 +30,9 @@ android {
         create("prius") {
             dimension = "carro"
             applicationId = "com.juandiego.priuslauncher"
-            // CarGO v4 (pantalla nueva); el Jeep se queda en la versión 3
-            versionCode = 4
-            versionName = "4.0"
+            // Fusión v3 + v4.2 con diseño Tesla + Apple (src/ta)
+            versionCode = 5
+            versionName = "5.0"
         }
         create("jeep") {
             dimension = "carro"
@@ -45,10 +45,11 @@ android {
 
     // CarGO v4: el mismo código para los dos carros; cada sabor pone su foto, medidas y colores
     sourceSets {
+        // Prius: diseño Tesla + Apple (fusión v3 + v4.2), en su propia carpeta para no tocar el Jeep
         getByName("prius") {
-            java.srcDir("src/v4/java")
-            res.srcDir("src/v4/res")
-            assets.srcDir("src/v4/assets")
+            java.srcDir("src/ta/java")
+            res.srcDir("src/ta/res")
+            assets.srcDir("src/ta/assets")
         }
         getByName("jeep") {
             java.srcDir("src/v4/java")
