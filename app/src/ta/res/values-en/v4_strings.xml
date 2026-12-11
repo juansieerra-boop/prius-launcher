@@ -48,7 +48,7 @@
     <string name="v4_edit_widgets">Edit widgets</string>
     <string name="v4_reset_layout">Reset layout</string>
     <string name="v4_save">Save</string>
-    <string name="v4_version">CarGO · v4</string>
+    <string name="v4_version">CarGO · v6</string>
     <string name="v4_name_title">Vehicle name</string>
     <string name="v4_cancel">Cancel</string>
     <string name="v4_widget_title">Center panel widget</string>
@@ -78,4 +78,19 @@
     <string name="v4_city_heading">%1$s · heading %2$s</string>
     <string name="v4_heading_only">Heading %1$s</string>
     <string name="v4_trip_line">%1$s · %2$s · max %3$s</string>
+    <string name="v4_sound">SOUND</string>
+    <string name="v4_eq">Equalizer</string>
+    <string name="v4_eq_on">On</string>
+    <string name="v4_eq_normal">Flat</string>
+    <string name="v4_eq_premium">Premium</string>
+    <string name="v4_eq_bass">Bass</string>
+    <string name="v4_eq_rock">Rock</string>
+    <string name="v4_eq_voice">Vocal</string>
+    <string name="v4_eq_custom">Custom</string>
+    <string name="v4_eq_bassboost">BASS BOOST</string>
+    <string name="v4_eq_surround">SURROUND</string>
+    <string name="v4_eq_reset">Reset</string>
+    <string name="v4_eq_premium_desc">Premium: full bass, clear vocals and bright highs</string>
+    <string name="v4_eq_unsupported">This screen does not let CarGO adjust the sound</string>
+    <string name="v4_eq_no_control">Another app is controlling the sound</string>
 </resources>

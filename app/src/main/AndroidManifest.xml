@@ -3,6 +3,8 @@
 
     <!-- Mapa en vivo y clima -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Ecualizador de CarGO (efectos de audio) -->
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <!-- Velocímetro por GPS -->

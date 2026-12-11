@@ -129,6 +129,7 @@ class SettingsPanel(private val u: U, private val act: Activity, private val hos
     private var wifiValue: TextView? = null
     private var btToggle: Toggle? = null
     private var btValue: TextView? = null
+    private lateinit var card: FrameLayout
 
     private val radios = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) = refreshRadios()
@@ -143,7 +144,8 @@ class SettingsPanel(private val u: U, private val act: Activity, private val hos
             elevation = u.px(24f)
             isClickable = true
         }
-        addView(panel, FrameLayout.LayoutParams(u.i(820f), u.i(540f), Gravity.CENTER))
+        card = panel
+        addView(panel, FrameLayout.LayoutParams(u.i(820f), u.i(560f), Gravity.CENTER))
         panel.addView(body, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         build()
     }
@@ -304,13 +306,13 @@ class SettingsPanel(private val u: U, private val act: Activity, private val hos
         }
 
         // CONEXIONES
-        label(RX, 158f, R.string.v4_connections)
+        label(RX, 152f, R.string.v4_connections)
         val wv = u.text(12f, 500, u.pal.faint, "")
         val wt = Toggle(u)
         val bv = u.text(12f, 500, u.pal.faint, "")
         val bt = Toggle(u)
         wifiValue = wv; wifiToggle = wt; btValue = bv; btToggle = bt
-        group(RX, 178f, CW, listOf(
+        group(RX, 172f, CW, listOf(
             row(R.drawable.v4_ic_wifi, 18f, 18f, R.string.v4_wifi, wv, wt.also { it.layoutParams = LinearLayout.LayoutParams(u.i(44f), u.i(26f)) }) {
                 Radios.setWifi(act, !Radios.wifiOn(act)); postDelayed({ refreshRadios() }, 800)
             },
@@ -320,10 +322,19 @@ class SettingsPanel(private val u: U, private val act: Activity, private val hos
         ))
         refreshRadios()
 
-        // PANTALLA
-        label(RX, 302f, R.string.v4_screen)
         fun chev(): View = u.icon(R.drawable.v4_ic_chev, u.pal.faint, 8f, 13f).apply { layoutParams = LinearLayout.LayoutParams(u.i(8f), u.i(13f)) }
-        group(RX, 322f, CW, listOf(
+
+        // SONIDO: ecualizador (se guarda aparte, desde su propio panel)
+        label(RX, 279f, R.string.v4_sound)
+        val eq = EqEngine.load(act)
+        val eqValue = u.text(12f, 500, u.pal.faint, act.getString(if (eq.on) EqPanel.presetRes(eq.preset) else R.string.v4_off_short))
+        group(RX, 299f, CW, listOf(
+            row(R.drawable.v4_ic_eq, 18f, 18f, R.string.v4_eq, eqValue, chev()) { openEq() }
+        ))
+
+        // PANTALLA
+        label(RX, 359f, R.string.v4_screen)
+        group(RX, 379f, CW, listOf(
             row(R.drawable.v4_ic_apps, 16f, 16f, R.string.v4_edit_widgets, null, chev()) {
                 save()
                 host.enterEditMode()
@@ -348,6 +359,15 @@ class SettingsPanel(private val u: U, private val act: Activity, private val hos
         body.addView(saveBtn, FrameLayout.LayoutParams(u.i(180f), u.i(46f), Gravity.BOTTOM or Gravity.END).apply {
             rightMargin = u.i(24f); bottomMargin = u.i(24f)
         })
+    }
+
+    private fun openEq() {
+        card.visibility = View.INVISIBLE
+        var p: EqPanel? = null
+        p = EqPanel(u, act,
+            onBack = { removeView(p); card.visibility = View.VISIBLE; build() },
+            onClose = { removeView(p); host.closeSettings() })
+        addView(p, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
     }
 
     private fun save() {

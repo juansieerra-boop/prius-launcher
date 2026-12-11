@@ -47,6 +47,12 @@ park; sleep 3
 adb shell input tap $(P 39 39); sleep 3; shot menu_apps
 adb shell input tap $(P 39 39); sleep 2
 adb shell input tap $(P "10+($dw-20-125)+16" 39); sleep 3; shot ajustes
+# Ecualizador: abrir, elegir Premium (lo prende), guardar y ver la fila en Ajustes
+EQX="($dw-820)/2"
+adb shell input tap $(P "$EQX+612" 342); sleep 3; shot ecualizador_apagado
+adb shell input tap $(P "$EQX+218" 110); sleep 3; shot ecualizador
+adb shell input tap $(P "$EQX+706" 533); sleep 3; shot ajustes_eq
+echo "===== $size: EQ log"; adb logcat -d -v brief -s CarGO-EQ | tail -n 25
 adb shell input keyevent 4; sleep 2
 theme sport always; shot sport
 drive;              shot sport_manejando

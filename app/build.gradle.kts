@@ -30,16 +30,16 @@ android {
         create("prius") {
             dimension = "carro"
             applicationId = "com.juandiego.priuslauncher"
-            // Fusión v3 + v4.2 con diseño Tesla + Apple (src/ta)
-            versionCode = 5
-            versionName = "5.0"
+            // Fusión v3 + v4.2 con diseño Tesla + Apple (src/ta) + ecualizador
+            versionCode = 6
+            versionName = "6.0"
         }
         create("jeep") {
             dimension = "carro"
             applicationId = "com.juandiego.jeeplauncher"
-            // Tesla + Apple (src/ta) con la foto del Jeep de CARO (Android 8.1)
-            versionCode = 5
-            versionName = "5.0"
+            // Tesla + Apple (src/ta) con la foto del Jeep de CARO (Android 8.1) + ecualizador
+            versionCode = 6
+            versionName = "6.0"
         }
     }
 

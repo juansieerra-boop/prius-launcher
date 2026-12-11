@@ -48,7 +48,7 @@
     <string name="v4_edit_widgets">Editar widgets</string>
     <string name="v4_reset_layout">Restablecer diseño</string>
     <string name="v4_save">Guardar</string>
-    <string name="v4_version">CarGO · v4</string>
+    <string name="v4_version">CarGO · v6</string>
     <string name="v4_name_title">Nombre del vehículo</string>
     <string name="v4_cancel">Cancelar</string>
     <string name="v4_widget_title">Widget del panel central</string>
@@ -80,4 +80,19 @@
     <string name="v4_heading_only">Rumbo %1$s</string>
     <!-- 12.4 mi · 0:24 · máx 68 -->
     <string name="v4_trip_line">%1$s · %2$s · máx %3$s</string>
+    <string name="v4_sound">SONIDO</string>
+    <string name="v4_eq">Ecualizador</string>
+    <string name="v4_eq_on">Activado</string>
+    <string name="v4_eq_normal">Normal</string>
+    <string name="v4_eq_premium">Premium</string>
+    <string name="v4_eq_bass">Graves</string>
+    <string name="v4_eq_rock">Rock</string>
+    <string name="v4_eq_voice">Voz</string>
+    <string name="v4_eq_custom">Personal</string>
+    <string name="v4_eq_bassboost">REFUERZO DE GRAVES</string>
+    <string name="v4_eq_surround">SONIDO ENVOLVENTE</string>
+    <string name="v4_eq_reset">Restablecer</string>
+    <string name="v4_eq_premium_desc">Premium: graves con cuerpo, voces claras y agudos brillantes</string>
+    <string name="v4_eq_unsupported">Esta pantalla no permite ajustar el sonido desde CarGO</string>
+    <string name="v4_eq_no_control">Otra app está controlando el sonido</string>
 </resources>

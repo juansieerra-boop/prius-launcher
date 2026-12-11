@@ -116,6 +116,7 @@ class V4Activity : Activity(), SettingsHost {
             return
         }
         savedState = savedInstanceState
+        EqEngine.start(applicationContext)   // ecualizador guardado (y las apps de música que lo piden)
         pal = Pal(V4Prefs.isDark(this), V4Prefs.style(this))
         root = Root(this)
         root.setBackgroundColor(pal.bg)
