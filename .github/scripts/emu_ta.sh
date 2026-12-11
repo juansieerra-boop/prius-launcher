@@ -28,8 +28,8 @@ theme() {  # $1 = light | dark | sport · $2 = luces off | always
   uid=$(adb shell stat -c %u /data/data/$pkg | tr -d '\r')
   printf '%s' '<?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><string name="theme">'"$1"'</string><string name="lights">'"$2"'</string></map>' > v4.xml
   adb push v4.xml /data/local/tmp/v4.xml >/dev/null
-  adb shell "mkdir -p /data/data/$pkg/shared_prefs && cp /data/local/tmp/v4.xml /data/data/$pkg/shared_prefs/v4.xml && chown -R $uid:$uid /data/data/$pkg/shared_prefs && chmod 660 /data/data/$pkg/shared_prefs/v4.xml"
-  echo "DIAG theme=$1 uid=[$uid] $(adb shell ls -l /data/data/$pkg/shared_prefs/v4.xml | tr -d '\r')"
+  adb shell "mkdir -p /data/data/$pkg/shared_prefs && cp /data/local/tmp/v4.xml /data/data/$pkg/shared_prefs/v4.xml && chown -R $uid:$uid /data/data/$pkg/shared_prefs && chmod 660 /data/data/$pkg/shared_prefs/v4.xml && restorecon -R /data/data/$pkg/shared_prefs"
+  echo "DIAG theme=$1 uid=[$uid] $(adb shell ls -lZ /data/data/$pkg/shared_prefs/ | tr -d '\r' | tr '\n' ' ') dir: $(adb shell ls -dZ /data/data/$pkg | tr -d '\r')"
   adb shell cat /data/data/$pkg/shared_prefs/v4.xml | tr -d '\r' | sed "s/^/DIAG xml: /"
   adb shell am start -n "$pkg/$act"; sleep 4
   park; sleep 8
