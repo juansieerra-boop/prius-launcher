@@ -7,6 +7,8 @@
     <!-- Rines de la v3 (cx,cy,rx,ry,inclinación ×2), medidos en la foto de 1400x818 (contacto de la llanta delantera en 727.8,816.4) -->
     <string name="v4_rims" translatable="false">698.9,636.0,81.8,112.0,0,95.9,534.7,40.2,87.2,0</string>
     <!-- Carretera HUD de Sport en la dirección del Jeep (mira a la derecha): ejes medidos con sus llantas de contacto -->
+    <!-- Posición del carro: altura mínima en la tarjeta, piso bajo las llantas (en el dibujo), haz con orilla de abajo suave -->
+    <string name="v4_car_pos" translatable="false">110.85,737.9,1</string>
     <string name="v4_road" translatable="false">-0.973,-0.231,-0.986,0.168,727.8,816.4,0.960,1.402,-250,-440,-26,-59,520,230,2,1045.9,791.6,2.0</string>
     <bool name="v4_has_xmas">true</bool>
 </resources>

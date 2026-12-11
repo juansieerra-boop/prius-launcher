@@ -44,6 +44,8 @@ class CarStageView(ctx: Context, private val u: U) : View(ctx) {
     private val g: FloatArray = floats(R.string.v4_geom, floatArrayOf(909f, 454f, 444f, 425f, 844f, 321f, -229.5f, -34f, 0.72f, 40f, 25f, 0f))
     /** Rines: cx, cy, rx, ry, inclinación (de cada rin), en el dibujo. */
     private val rimSpec: FloatArray = floats(R.string.v4_rims, floatArrayOf(444f, 364f, 41f, 61f, 6f, 844f, 275f, 24f, 46f, 6f))
+    /** Posición del carro: altura mínima (0 = centrado, como el Prius), piso bajo las llantas en el dibujo, haz con orilla de abajo suave (1/0). */
+    private val pos: FloatArray = floats(R.string.v4_car_pos, floatArrayOf(0f, 410f, 0f)).let { if (it.size >= 3) it else floatArrayOf(0f, 410f, 0f) }
     private val imgW get() = g[0]
     private val imgH get() = g[1]
     private var galleryFocusX = 0.5f
@@ -142,7 +144,9 @@ class CarStageView(ctx: Context, private val u: U) : View(ctx) {
         val cw = w - u.px(50f)
         val sc = cw / imgW
         val ch = imgH * sc
-        val ct = max((h - ch) / 2f - u.px(10f), floor - g[5] * sc + u.px(12f))
+        var ct = max((h - ch) / 2f - u.px(10f), floor - g[5] * sc + u.px(12f))
+        // altura mínima del carro (v4_car_pos): el Jeep es más alto y si no taparía la velocidad; el Prius usa 0 (sin cambio)
+        if (pos[0] > 0f) ct = min(max(ct, u.px(pos[0])), max(0f, h - ch - u.px(4f)))
         return floatArrayOf((w - cw) / 2f, ct, cw, ch, sc, floor)
     }
 
@@ -163,7 +167,7 @@ class CarStageView(ctx: Context, private val u: U) : View(ctx) {
         val ox = L[0]; val ct = L[1]; val cw = L[2]; val sc = L[4]
         if (!sport) {
             // brillo del piso bajo el carro: elipse de 0.5 × ancho del carro por 64 de alto
-            val cy = ct + 410f * sc
+            val cy = ct + pos[1] * sc   // piso bajo las llantas, en el dibujo del carro
             val rx = cw * 0.5f
             val ry = u.px(64f)
             val col = if (dark) 0xFF2A2D33.toInt() else Color.WHITE
@@ -355,6 +359,14 @@ class CarStageView(ctx: Context, private val u: U) : View(ctx) {
             shader = LinearGradient(0f, 0f, u.px(145f), 0f, Color.TRANSPARENT, Color.BLACK, Shader.TileMode.CLAMP)
         }
         c.drawRect(0f, 0f, width.toFloat(), height.toFloat(), edge)
+        if (pos[2] > 0f) {
+            // el haz se apaga antes de la orilla de abajo (Jeep: sus faros miran hacia abajo a la derecha)
+            val bottom = Paint().apply {
+                xfermode = PorterDuffXfermode(PorterDuff.Mode.DST_IN)
+                shader = LinearGradient(0f, u.px(400f), 0f, u.px(470f), Color.BLACK, Color.TRANSPARENT, Shader.TileMode.CLAMP)
+            }
+            c.drawRect(0f, 0f, width.toFloat(), height.toFloat(), bottom)
+        }
         c.restoreToCount(save)
     }
 
