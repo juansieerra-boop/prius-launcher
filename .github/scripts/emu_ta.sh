@@ -29,12 +29,15 @@ theme() {  # $1 = light | dark | sport · $2 = luces off | always
   printf '%s' "<?xml version='1.0' encoding='utf-8' standalone='yes' ?><map><string name=\"theme\">$1</string><string name=\"lights\">$2</string></map>" > v4.xml
   adb push v4.xml /data/local/tmp/v4.xml >/dev/null
   adb shell "mkdir -p /data/data/$pkg/shared_prefs && cp /data/local/tmp/v4.xml /data/data/$pkg/shared_prefs/v4.xml && chown -R $uid:$uid /data/data/$pkg/shared_prefs && chmod 660 /data/data/$pkg/shared_prefs/v4.xml"
+  echo "DIAG theme=$1 uid=[$uid] $(adb shell ls -l /data/data/$pkg/shared_prefs/v4.xml | tr -d '\r')"
+  adb shell cat /data/data/$pkg/shared_prefs/v4.xml | tr -d '\r' | sed "s/^/DIAG xml: /"
   adb shell am start -n "$pkg/$act"; sleep 4
   park; sleep 8
 }
 adb shell am start -n "$pkg/$act"
 park; sleep 12
 echo "===== $size: proceso"; adb shell pidof "$pkg" || echo "PROCESO MUERTO"
+adb shell dumpsys package $pkg | grep -m2 -i "userId\|dataDir" | sed "s/^/DIAG pkg: /"
 theme light off;    shot dia
 theme dark always;  shot noche
 drive;              shot noche_manejando
