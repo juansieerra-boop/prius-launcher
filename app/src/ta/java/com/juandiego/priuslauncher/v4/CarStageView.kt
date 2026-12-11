@@ -226,11 +226,21 @@ class CarStageView(ctx: Context, private val u: U) : View(ctx) {
 
     // ---------- Carretera HUD (Sport), igual que la v3 ----------
 
-    private val ax = 0.966f   // dirección "hacia atrás del carro" sobre el piso (323,-86 normalizado)
-    private val ay = -0.257f
-    private val bx = 0.988f   // dirección "a lo ancho" (365,57 normalizado)
-    private val by = 0.154f
+    /**
+     * Carretera de cada carro (res/values/v4_car.xml, v4_road): dirección hacia atrás del carro (ax,ay), a lo ancho (bx,by),
+     * contacto de la llanta delantera en el dibujo, escala a lo largo / a lo ancho, carril y raya lejanos,
+     * desvanecido (dx,dy,rx,ry,giro) y origen del haz de los faros en el dibujo + ancho del haz.
+     * El valor por defecto es el del Prius (el aprobado de la v3).
+     */
+    private val rd: FloatArray = floats(R.string.v4_road, floatArrayOf(0.966f, -0.257f, 0.988f, 0.154f, 440f, 446f, 1f, 1f, -350f, -560f, 110f, -55f, 470f, 190f, -8f, 230f, 430f, 1f))
+        .let { if (it.size >= 18) it else floatArrayOf(0.966f, -0.257f, 0.988f, 0.154f, 440f, 446f, 1f, 1f, -350f, -560f, 110f, -55f, 470f, 190f, -8f, 230f, 430f, 1f) }
+    private val ax = rd[0]    // dirección "hacia atrás del carro" sobre el piso
+    private val ay = rd[1]
+    private val bx = rd[2]    // dirección "a lo ancho"
+    private val by = rd[3]
     private var k = 1f        // escala: el diseño de la carretera se hizo con el carro a 735 px
+    private var kA = 1f       // escala a lo largo del carro
+    private var kB = 1f       // escala a lo ancho
     private var p0x = 0f
     private var p0y = 0f
     private var roadDist = 0f
@@ -249,15 +259,17 @@ class CarStageView(ctx: Context, private val u: U) : View(ctx) {
         val cw = L[2]
         val sc = L[4]
         k = cw / 735f
-        p0x = L[0] + 440f * sc
-        p0y = L[1] + 446f * sc
+        kA = k * rd[6]
+        kB = k * rd[7]
+        p0x = L[0] + rd[4] * sc
+        p0y = L[1] + rd[5] * sc
         // la carretera se ve alrededor del carro y se apaga hacia las orillas (elipse girada -8°, como el render)
-        val fx = p0x + 110f * k
-        val fy = p0y - 55f * k
-        val rx = 470f * k
-        val ry = 190f * k
+        val fx = p0x + rd[10] * k
+        val fy = p0y + rd[11] * k
+        val rx = rd[12] * k
+        val ry = rd[13] * k
         val fg = RadialGradient(fx, fy, rx, intArrayOf(Color.BLACK, Color.BLACK, 0x60000000, Color.TRANSPARENT), floatArrayOf(0f, 0.55f, 0.8f, 1f), Shader.TileMode.CLAMP)
-        fg.setLocalMatrix(Matrix().apply { setScale(1f, ry / rx, fx, fy); postRotate(-8f, fx, fy) })
+        fg.setLocalMatrix(Matrix().apply { setScale(1f, ry / rx, fx, fy); postRotate(rd[14], fx, fy) })
         fadePaint.shader = fg
         // y se apaga antes de los textos de abajo (viaje y nombre)
         bottomFadePaint.shader = LinearGradient(0f, u.px(416f), 0f, u.px(477f), Color.BLACK, Color.TRANSPARENT, Shader.TileMode.CLAMP)
@@ -274,40 +286,41 @@ class CarStageView(ctx: Context, private val u: U) : View(ctx) {
     private fun drawRoad(c: Canvas) {
         val save = c.saveLayer(0f, 0f, width.toFloat(), height.toFloat(), null)
         val far = 1600f * k
-        val cell = 40f * k
-        for (j in -30..30) line(c, p0x + j * cell * bx, p0y + j * cell * by, ax, ay, -far, far, gridPaint)
+        val cellB = 40f * kB
+        val cell = 40f * kA
+        for (j in -30..30) line(c, p0x + j * cellB * bx, p0y + j * cellB * by, ax, ay, -far, far, gridPaint)
         val off = roadDist % cell
         for (j in -40..40) {
             val t = j * cell + off
             line(c, p0x + t * ax, p0y + t * ay, bx, by, -far, far, gridPaint)
         }
-        for (lat in floatArrayOf(60f, -350f)) {
-            val x = p0x + lat * k * bx; val y = p0y + lat * k * by
+        for (lat in floatArrayOf(60f, rd[8])) {
+            val x = p0x + lat * kB * bx; val y = p0y + lat * kB * by
             glowPaint.alpha = 0x40
             line(c, x, y, ax, ay, -far, far, glowPaint)
             line(c, x, y, ax, ay, -far, far, lanePaint)
         }
-        val period = 120f * k
+        val period = 120f * kA
         val ds = (roadDist * 1.6f) % period
-        for (lat in floatArrayOf(190f, -560f)) {
+        for (lat in floatArrayOf(190f, rd[9])) {
             for (j in -12..12) {
                 val t = j * period + ds
-                val x = p0x + lat * k * bx + t * ax; val y = p0y + lat * k * by + t * ay
+                val x = p0x + lat * kB * bx + t * ax; val y = p0y + lat * kB * by + t * ay
                 glowPaint.alpha = 0x3C
-                line(c, x, y, ax, ay, 0f, 55f * k, glowPaint)
-                line(c, x, y, ax, ay, 0f, 55f * k, dashPaint)
+                line(c, x, y, ax, ay, 0f, 55f * kA, glowPaint)
+                line(c, x, y, ax, ay, 0f, 55f * kA, dashPaint)
             }
         }
-        val ap = 260f * k
+        val ap = 260f * kA
         val ao = (roadDist * 3.2f) % ap
         for (j in -4..4) {
             val t = j * ap + ao
-            val cx = p0x + 330f * k * bx + t * ax; val cy = p0y + 330f * k * by + t * ay
+            val cx = p0x + 330f * kB * bx + t * ax; val cy = p0y + 330f * kB * by + t * ay
             arrowPath.reset()
-            arrowPath.moveTo(cx - 38f * k * ax, cy - 38f * k * ay)
-            arrowPath.lineTo(cx + 20f * k * ax - 26f * k * bx, cy + 20f * k * ay - 26f * k * by)
+            arrowPath.moveTo(cx - 38f * kA * ax, cy - 38f * kA * ay)
+            arrowPath.lineTo(cx + 20f * kA * ax - 26f * kB * bx, cy + 20f * kA * ay - 26f * kB * by)
             arrowPath.lineTo(cx, cy)
-            arrowPath.lineTo(cx + 20f * k * ax + 26f * k * bx, cy + 20f * k * ay + 26f * k * by)
+            arrowPath.lineTo(cx + 20f * kA * ax + 26f * kB * bx, cy + 20f * kA * ay + 26f * kB * by)
             arrowPath.close()
             c.drawPath(arrowPath, arrowPaint)
         }
@@ -319,13 +332,15 @@ class CarStageView(ctx: Context, private val u: U) : View(ctx) {
     /** Haz de los faros sobre la carretera (Sport, de noche): luz cálida muy suave hacia adelante. */
     private fun drawBeam(c: Canvas, ox: Float, ct: Float, sc: Float) {
         val kk = (cwOf(sc)) / 735f
-        val fx = ox + 230f * sc
-        val fy = ct + 430f * sc
+        val ka = kk * rd[6]
+        val kb = kk * rd[7] * rd[17]
+        val fx = ox + rd[15] * sc
+        val fy = ct + rd[16] * sc
         val pts = floatArrayOf(
-            fx - 30f * kk * bx, fy - 30f * kk * by,
-            fx + 60f * kk * bx, fy + 60f * kk * by,
-            fx + 90f * kk * bx - 420f * kk * ax, fy + 90f * kk * by - 420f * kk * ay,
-            fx - 120f * kk * bx - 420f * kk * ax, fy - 120f * kk * by - 420f * kk * ay
+            fx - 30f * kb * bx, fy - 30f * kb * by,
+            fx + 60f * kb * bx, fy + 60f * kb * by,
+            fx + 90f * kb * bx - 420f * ka * ax, fy + 90f * kb * by - 420f * ka * ay,
+            fx - 120f * kb * bx - 420f * ka * ax, fy - 120f * kb * by - 420f * ka * ay
         )
         val path = Path().apply { moveTo(pts[0], pts[1]); lineTo(pts[2], pts[3]); lineTo(pts[4], pts[5]); lineTo(pts[6], pts[7]); close() }
         val p = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -476,7 +491,7 @@ class CarStageView(ctx: Context, private val u: U) : View(ctx) {
         if (target == 0f && mph < 0.3f) mph = 0f
         val isMoving = running && moving()
         if (isMoving) {
-            roadDist += dt * mph * 6f * k
+            roadDist += dt * mph * 6f * kA
             rimAngle = (rimAngle + dt * mph * 7f) % 360f
         }
         val rimTarget = if (isMoving && mph > 1.5f) 1f else 0f
