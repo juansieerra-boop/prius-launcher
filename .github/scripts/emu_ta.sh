@@ -26,7 +26,7 @@ drive() {  # hacia el noreste, ~29 m/s (unas 65 mph)
 theme() {  # $1 = light | dark | sport · $2 = luces off | always
   adb shell am force-stop $pkg; sleep 1
   uid=$(adb shell stat -c %u /data/data/$pkg | tr -d '\r')
-  printf '%s' "<?xml version='1.0' encoding='utf-8' standalone='yes' ?><map><string name=\"theme\">$1</string><string name=\"lights\">$2</string></map>" > v4.xml
+  printf '%s' '<?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><string name="theme">'"$1"'</string><string name="lights">'"$2"'</string></map>' > v4.xml
   adb push v4.xml /data/local/tmp/v4.xml >/dev/null
   adb shell "mkdir -p /data/data/$pkg/shared_prefs && cp /data/local/tmp/v4.xml /data/data/$pkg/shared_prefs/v4.xml && chown -R $uid:$uid /data/data/$pkg/shared_prefs && chmod 660 /data/data/$pkg/shared_prefs/v4.xml"
   echo "DIAG theme=$1 uid=[$uid] $(adb shell ls -l /data/data/$pkg/shared_prefs/v4.xml | tr -d '\r')"
