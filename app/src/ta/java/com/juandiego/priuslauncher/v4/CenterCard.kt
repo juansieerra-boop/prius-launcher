@@ -73,7 +73,14 @@ class CenterCard(
         })
         val pad = if (u.pal.sport) GLOW else 0f
         addView(speedRow, lpAt(u, 24f - pad, 8f - pad, -1f, -1f))
-        addView(sportChip, lpAt(u, 28f, 122f, -1f, -1f))
+        if (u.ctx.resources.getBoolean(R.bool.v4_chip_inline)) {
+            // Jeep: el carro es más alto y el chip tocaría el techo; va junto a "mph" y sigue al número
+            speedRow.addView(sportChip, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                leftMargin = u.i(14f)
+            })
+        } else {
+            addView(sportChip, lpAt(u, 28f, 122f, -1f, -1f))
+        }
         addView(trip, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.START).apply {
             leftMargin = u.i(28f); bottomMargin = u.i(20f)
         })
