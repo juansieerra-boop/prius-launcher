@@ -37,9 +37,9 @@ android {
         create("jeep") {
             dimension = "carro"
             applicationId = "com.juandiego.jeeplauncher"
-            // CarGO v4 en oro rosa para el Jeep de CARO (Android 8.1)
-            versionCode = 4
-            versionName = "4.0"
+            // Tesla + Apple (src/ta) con la foto del Jeep de CARO (Android 8.1)
+            versionCode = 5
+            versionName = "5.0"
         }
     }
 
@@ -52,9 +52,9 @@ android {
             assets.srcDir("src/ta/assets")
         }
         getByName("jeep") {
-            java.srcDir("src/v4/java")
-            res.srcDir("src/v4/res")
-            assets.srcDir("src/v4/assets")
+            java.srcDir("src/ta/java")
+            res.srcDir("src/ta/res")
+            assets.srcDir("src/ta/assets")
         }
     }
 

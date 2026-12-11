@@ -1,4 +1,4 @@
-name: Probar Prius (Tesla + Apple) en emulador
+name: Probar Prius y Jeep (Tesla + Apple) en emulador
 
 on:
   workflow_dispatch:
@@ -15,9 +15,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # La pantalla del Prius es Android 9 (API 28); se prueba en 1280x720 (su pantalla) y 1024x600
-        size: [1280x720, 1024x600]
-    name: Prius TA (API 28, ${{ matrix.size }})
+        # Prius: Android 9 (API 28) en 1280x720 y 1024x600. Jeep: Android 8.1 (API 27) en 1280x720, como en emulator.yml
+        include:
+          - { flavor: prius, task: assemblePriusRelease, pkg: com.juandiego.priuslauncher, api: 28, size: 1280x720, tag: "", apkname: PriusLauncher }
+          - { flavor: prius, task: assemblePriusRelease, pkg: com.juandiego.priuslauncher, api: 28, size: 1024x600, tag: "", apkname: PriusLauncher }
+          - { flavor: jeep, task: assembleJeepRelease, pkg: com.juandiego.jeeplauncher, api: 27, size: 1280x720, tag: "jeep-", apkname: JeepLauncher }
+    name: ${{ matrix.apkname }} (API ${{ matrix.api }}, ${{ matrix.size }})
     steps:
       - uses: actions/checkout@v5
 
@@ -33,7 +36,7 @@ jobs:
           MAPS_API_KEY: ${{ secrets.MAPS_API_KEY }}
         run: |
           chmod +x gradlew
-          ./gradlew :app:assemblePriusRelease --no-daemon
+          ./gradlew :app:${{ matrix.task }} --no-daemon
 
       - name: Habilitar KVM
         run: |
@@ -44,18 +47,21 @@ jobs:
       - name: Emulador · instalar, abrir y probar
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 28
+          api-level: ${{ matrix.api }}
           arch: x86
           target: default
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -skin ${{ matrix.size }}
           script: bash .github/scripts/emu_ta.sh ${{ matrix.size }}
+        env:
+          FLAVOR: ${{ matrix.flavor }}
+          PKG: ${{ matrix.pkg }}
 
       # Las capturas y el APK probado se guardan en una rama propia (el log de Actions a veces pierde líneas)
       - name: Guardar APK probado y capturas
         if: always()
         run: |
-          mkdir -p out && cp app/build/outputs/apk/prius/release/*.apk out/PriusLauncher.apk && cp shot_*.png out/ 2>/dev/null
-          cd out && sha256sum PriusLauncher.apk > PriusLauncher.apk.sha256 && echo "${{ github.sha }}" > commit.txt
+          mkdir -p out && cp app/build/outputs/apk/${{ matrix.flavor }}/release/*.apk out/${{ matrix.apkname }}.apk && cp shot_*.png out/ 2>/dev/null
+          cd out && sha256sum ${{ matrix.apkname }}.apk > ${{ matrix.apkname }}.apk.sha256 && echo "${{ github.sha }}" > commit.txt
           git init -q && git checkout -q -b tmp && git add . && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "APK probado ${{ github.sha }} (${{ matrix.size }})"
-          git push -f -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/apk-ta-${{ matrix.size }}
+          git push -f -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/apk-ta-${{ matrix.tag }}${{ matrix.size }}

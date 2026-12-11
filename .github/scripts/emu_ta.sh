@@ -4,13 +4,13 @@
 # El tema se pone escribiendo las preferencias de la app (adb root), sin tocar nada de la pantalla.
 set +e
 size="$1"; W=${size%x*}; H=${size#*x}
-pkg=com.juandiego.priuslauncher
+pkg=${PKG:-com.juandiego.priuslauncher}
 act=com.juandiego.priuslauncher.v4.V4Activity
 adb root; sleep 3; adb wait-for-device
 adb shell wm density 160
 sleep 3
 adb shell wm size; adb shell getprop ro.build.version.sdk
-apk=$(ls app/build/outputs/apk/prius/release/*.apk | head -1)
+apk=$(ls app/build/outputs/apk/${FLAVOR:-prius}/release/*.apk | head -1)
 echo "===== $size: $apk"
 adb install -r -g "$apk"
 adb shell cmd notification allow_listener $pkg/com.juandiego.priuslauncher.MediaListenerService

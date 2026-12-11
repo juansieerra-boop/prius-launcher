@@ -3,6 +3,8 @@
 <resources>
     <string name="v4_geom" translatable="false">1400,818,727.8,816.4,133.5,675.5,495.1,-84.5,0.72,100.6,67.1,73.8</string>
     <string name="v4_default_name" translatable="false">DENALI WRANGLER</string>
-    <string name="v4_palette" translatable="false">rose</string>
+    <string name="v4_palette" translatable="false">gray</string>
+    <!-- Rines de la v3 (cx,cy,rx,ry,inclinación ×2), medidos en la foto de 1400x818 (contacto de la llanta delantera en 727.8,816.4) -->
+    <string name="v4_rims" translatable="false">698.9,636.0,81.8,112.0,0,95.9,534.7,40.2,87.2,0</string>
     <bool name="v4_has_xmas">true</bool>
 </resources>
